@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id Int @id @default(autoincrement())
+  nome String
+  email String
+  endereco String
+  data_cadastro DateTime @default(now())
+  emprestimos Emprestimo[]
+}
+
+model Autor {
+  id Int @id @default(autoincrement())
+  nome String
+  nacionalidade String
+  data_nascimento DateTime @db.Date
+  livros Livro[]
+}
+
+model Livro{
+  id Int @id @default(autoincrement())
+  title String
+  ano_publicacao Int
+  quantidade Int @default(0)
+  autor_id Int
+  autor Autor @relation(fields: [autor_id], references: [id])
+  emprestimos EmprestimoLivros[]
+}
+
+model Emprestimo{
+  id Int @id @default(autoincrement())
+  cliente_id Int
+  cliente Cliente @relation(fields: [cliente_id], references: [id])
+  data_emprestimo DateTime @default(now())
+  data_devolucao DateTime @db.Date
+  status String
+  livros EmprestimoLivros[]
+}
+
+model EmprestimoLivros{
+  livro_id Int
+  emprestimo_id Int
+  livro Livro @relation(fields: [livro_id], references: [id])
+  emprestimo Emprestimo @relation(fields: [emprestimo_id], references: [id])
+  @@id([livro_id, emprestimo_id])
+}
